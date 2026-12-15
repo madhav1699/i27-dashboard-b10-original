@@ -52,3 +52,34 @@ jobs:
         run: |
           echo "MAven Build and artifact Upload is successfull!"
           echo "value=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+  dockerbuild:
+    name: This job builds docker image and push to dockerhub
+    needs: javabuild
+    runs-on: ubuntu-latest
+    steps:
+      - name: Codechekout
+        uses: actions/checkout@v4
+      - name: Docker build
+        run: docker build -t ${{ env.DOCKER_IMAGE_NAME }}:${{ needs.javabuild.outputs.DOCKER_IMAGE_TAG }} .
+      - name: Docker Login
+        uses: docker/login-action@v3
+        with:
+          username: ${{vars.docker_username}}
+          password: ${{secrets.docker_password}}
+
+      - name: Docker Image Push
+        run: docker push  ${{ env.DOCKER_IMAGE_NAME }}:${{ needs.javabuild.outputs.DOCKER_IMAGE_TAG }}
+
+      - name: Docker Push Summary
+        run: |
+          echo "Docker Build and Image Pushed Completed Successfully!"
+          echo "Docker Image name is: ${{ env.DOCKER_IMAGE_NAME }}:${{ needs.javabuild.outputs.DOCKER_IMAGE_TAG }}"
+  deploydev:
+    name: This job deploys app into development
+    needs: [javabuild, dockerbuild]
+    environment:
+      name: development
+      url: http://dev.i27dash.com
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploy to Development is successfull!"
