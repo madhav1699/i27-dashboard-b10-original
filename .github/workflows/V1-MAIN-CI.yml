@@ -84,7 +84,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo "Deploy to Development is successfull!"
-  deploydev:
+  deploystage:
     name: This job deploys app into staging
     needs: [javabuild, dockerbuild]
     if: ${{ github.event_name=='workflow_dispatch' && inputs.environment=='stage' }}
