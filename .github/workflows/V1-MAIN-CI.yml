@@ -77,9 +77,30 @@ jobs:
   deploydev:
     name: This job deploys app into development
     needs: [javabuild, dockerbuild]
+    if: ${{ github.event_name=='workflow_dispatch' && inputs.environment=='dev' }}
     environment:
       name: development
       url: http://dev.i27dash.com
     runs-on: ubuntu-latest
     steps:
       - run: echo "Deploy to Development is successfull!"
+  deploydev:
+    name: This job deploys app into staging
+    needs: [javabuild, dockerbuild]
+    if: ${{ github.event_name=='workflow_dispatch' && inputs.environment=='stage' }}
+    environment:
+      name: staging
+      url: http://stage.i27dash.com
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploy to staging is successfull!"
+  deployprod:
+    name: This job deploys app into production
+    needs: [javabuild, dockerbuild]
+    if: ${{ github.event_name=='workflow_dispatch' && inputs.environment=='prod' }}
+    environment:
+      name: production
+      url: http://prod.i27dash.com
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploy to Production is successfull!"
