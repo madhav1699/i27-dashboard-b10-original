@@ -1,0 +1,54 @@
+name: V1-MAIN-CI
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: select the environment to deploy?
+        type: choice
+        options: ['dev','stage', 'prod']
+        default: dev
+      java_version:
+        description: provide the java version to run?
+        type: choice
+        options: ['17','21']
+        default: '21'
+      skip_tests:
+        description: Do you want to skip tests?
+        type: boolean
+        default: false
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "src/**"
+      - "Dockerfile"
+      - "pom.xml"
+env:
+  DOCKER_IMAGE_NAME: madhav2026/i27-dashboard-app
+jobs:
+  javabuild:
+    name: This job does maven build and upload artifact
+    runs-on: ubuntu-latest
+    outputs:
+      DOCKER_IMAGE_TAG: ${{ steps.tag.outputs.value}}
+    steps:
+      - name: Codechekout
+        uses: actions/checkout@v4
+      - name: Setup java environment
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java_version || '21'}}
+      - name: Maven Build
+        run: mvn clean package -DskipTests=${{ inputs.skip_tests || 'false' }}
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          artifact-name: 'myjar'
+          path: "target/*.jar"
+      - name: Summary and committag
+        id: tag
+        run: |
+          echo "MAven Build and artifact Upload is successfull!"
+          echo "value=${{ github.sha }}" >> "$GITHUB_OUTPUT"
