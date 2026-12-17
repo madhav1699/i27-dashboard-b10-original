@@ -16,7 +16,7 @@ outputs:
   build_summary:
     value: ${{ steps.tag.outputs.value1 }}
   image_tag:
-    value: $ {{ steps.tag.outputs.value2 }}
+    value: ${{ steps.tag.outputs.value2 }}
 runs:
   using: composite
   steps:
