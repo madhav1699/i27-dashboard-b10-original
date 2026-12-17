@@ -61,7 +61,7 @@ jobs:
           docker_username: ${{vars.docker_username}}
           docker_password: ${{secrets.docker_password}}
           DOCKER_IMAGE_NAME: ${{ env.DOCKER_IMAGE_NAME }}
-          DOCKER_IAMGE_TAG: ${{ needs.javabuild.outputs.DOCKER_IMAGE_TAG }}
+          DOCKER_IMAGE_TAG: ${{ needs.javabuild.outputs.DOCKER_IMAGE_TAG }}
       - name: Output Summary
         run: |
           echo "${{ steps.tag.outputs.docker_summary }}"
