@@ -31,7 +31,7 @@ jobs:
     name: Build the maven application
     runs-on: ubuntu-latest
     outputs:
-      DOCKER_IMAGE_TAG: ${{ steps.tag2.outputs.image_tag }}
+      DOCKER_IMAGE_TAG: ${{ steps.tag2.outputs.im_tag }}
     steps:
       - name: Checkout the code
         uses: actions/checkout@v4
@@ -46,7 +46,7 @@ jobs:
         id: tag2
         run: |
           echo "${{ steps.tag.outputs.build_summary }}"
-          echo "image_tag=${{ steps.tag.outputs.image_tag }}" >> "$GITHUB_OUTPUT"
+          echo "im_tag=${{ steps.tag.outputs.image_tag }}" >> "$GITHUB_OUTPUT"
           echo "${{ steps.tag.outputs.image_tag }}"
   dockerbuild:
     name: Build the docker image
