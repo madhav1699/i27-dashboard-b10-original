@@ -47,6 +47,7 @@ jobs:
         run: |
           echo "${{ steps.tag.outputs.build_summary }}"
           echo "image_tag=${{ steps.tag.outputs.image_tag }}" >> "$GITHUB_OUTPUT"
+          echo "${{ steps.tag.outputs.image_tag }}"
   dockerbuild:
     name: Build the docker image
     runs-on: ubuntu-latest
