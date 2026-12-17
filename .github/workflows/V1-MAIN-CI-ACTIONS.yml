@@ -27,6 +27,9 @@ on:
       - ".github/**"
 env:
   DOCKER_IMAGE_NAME: madhav2026/i27-dashboard-app
+  default_java_version: '21'
+  default_environment: dev
+  default_skip_tests: false
 jobs:
   javabuild:
     name: Build the maven application
@@ -40,9 +43,9 @@ jobs:
         id: tag
         uses: ./.github/actions/buildjava
         with:
-          environment: ${{ inputs.environment }}
-          java_version: ${{ inputs.java_version }}
-          skip_tests: ${{ inputs.skip_tests}}
+          environment: ${{ inputs.environment || default_environment }}
+          java_version: ${{ inputs.java_version || efault_java_version }}
+          skip_tests: ${{ inputs.skip_tests || default_skip_tests}}
       - name: Output Summary
         id: tag2
         run: |
