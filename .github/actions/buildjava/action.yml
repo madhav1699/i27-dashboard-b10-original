@@ -1,0 +1,39 @@
+name: Builds-java
+description: This job builds the Maven environment
+inputs:
+  environment:
+    description: selecting the deploy environment
+    required: true
+    default: dev
+  java_version:
+    description: selecting the java version
+    required: true
+    default: '21'
+  skip_tests:
+    description: skip tests
+    required: false
+outputs:
+  build_summary:
+    value: ${{ steps.tag.outputs.value1 }}
+  image_tag:
+    value: $ {{ steps.tag.outputs.value2 }}
+runs:
+  using: composite
+  steps:
+    - name: setup java environement
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java_version }}
+    - name: maven build
+      run: mvn clean package -DskipTets=${{ inputs.skip_tests || 'false' }}
+    - name: upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: 'myjar'
+        path: 'target/*.jar'
+    - name: Summary and commit tag
+      id: tag
+      run: |
+        echo "value1=Maven Build and upload artifact is successfull!" >> "$GITHUB_OUTPUT"
+        echo "value2=${{ github.sha }}" >> "$GITHUB_OUTPUT"

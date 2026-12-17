@@ -1,0 +1,98 @@
+name: V1-MAIN-CI-ACTIONS
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Select the deploy environment?
+        type: choice
+        options: [dev, stage, prod]
+        default: dev
+      java_version:
+        description: Provide the java env version
+        type: choice
+        options: ['17','21']
+        default: '21'
+      skip_tests:
+        description: do you want to skip the maven tests?
+        type: boolean
+        default: false
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "src/**"
+      - "Dockerfile"
+      - "pom.xml"
+env:
+  DOCKER_IMAGE_NAME: madhav2026/i27-dashboard-app
+jobs:
+  javabuild:
+    name: Build the maven application
+    runs-on: ubuntu-latest
+    outputs:
+      DOCKER_IMAGE_TAG: ${{ steps.tag2.outputs.image_tag }}
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v4
+      - name: ENV Setup, Build, Artifact
+        id: tag
+        uses: ./.github/actions/buildjava
+        with:
+          environment: ${{ inputs.environment }}
+          java_version: ${{ inputs.java_version }}
+          skip_tests: ${{ inputs.skip_tests}}
+      - name: Output Summary
+        id: tag2
+        run: |
+          echo "${{ steps.tag.outputs.build_summary }}"
+          echo "image_tag=${{ steps.tag.outputs.image_tag }}" >> "$GITHUB_OUTPUT"
+  dockerbuild:
+    name: Build the docker image
+    runs-on: ubuntu-latest
+    needs: [javabuild]
+    steps:
+      - name: Code checkout
+        uses: actions/checkout@v4
+      - name: Docker Build and Push
+        id: tag
+        uses: ./.github/actions/builddocker
+        with:
+          docker_username: ${{vars.docker_username}}
+          docker_password: ${{secrets.docker_password}}
+          DOCKER_IMAGE_NAME: ${{ env.DOCKER_IMAGE_NAME }}
+          DOCKER_IAMGE_TAG: ${{ needs.javabuild.outputs.DOCKER_IMAGE_TAG }}
+      - name: Output Summary
+        run: |
+          echo "${{ steps.tag.outputs.docker_summary }}"
+          echo "${{ steps.tag.outputs.docker_image }}"
+  deploydev:
+    name: This job deploys app into development
+    needs: [javabuild, dockerbuild]
+    if: ${{ github.event_name=='workflow_dispatch' && inputs.environment=='dev' }}
+    environment:
+      name: development
+      url: http://dev.i27dash.com
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploy to Development is successfull!"
+  deploystage:
+    name: This job deploys app into staging
+    needs: [javabuild, dockerbuild]
+    if: ${{ github.event_name=='workflow_dispatch' && inputs.environment=='stage' }}
+    environment:
+      name: staging
+      url: http://stage.i27dash.com
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploy to staging is successfull!"
+  deployprod:
+    name: This job deploys app into production
+    needs: [javabuild, dockerbuild]
+    if: ${{ github.event_name=='workflow_dispatch' && inputs.environment=='prod' }}
+    environment:
+      name: production
+      url: http://prod.i27dash.com
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploy to Production is successfull!"
