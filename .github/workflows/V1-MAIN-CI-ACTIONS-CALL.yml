@@ -1,0 +1,35 @@
+name: V1-MAIN-CI-ACTIONS-CALL
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Select the deploy environment?
+        type: choice
+        options: [dev, stage, prod]
+        default: dev
+      java_version:
+        description: Provide the java env version
+        type: choice
+        options: ['17','21']
+        default: '21'
+      skip_tests:
+        description: do you want to skip the maven tests?
+        type: boolean
+        default: false
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "src/**"
+      - "Dockerfile"
+      - "pom.xml"
+jobs:
+  caller-workflow-job:
+    name: This is Caller worflow service v1
+    uses: ./.github/workflows/V1-MAIN-CI-ACTIONS-REUSE.yml
+    with:
+      java_version: ${{ inputs.java_version || '21' }}
+      environment: ${{ inputs.environment || 'dev' }}
+      skip_tests: ${{ inputs.skip_tests || false }}
+    secrets: inherit

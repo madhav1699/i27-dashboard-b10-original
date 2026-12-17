@@ -28,7 +28,7 @@ runs:
     - name: maven build
       shell: bash
       working-directory: '.'
-      run: mvn clean package -DskipTets=${{ inputs.skip_tests || 'false' }}
+      run: mvn clean package -DskipTests=${{ inputs.skip_tests || 'false' }}
     - name: upload artifact
       uses: actions/upload-artifact@v4
       with:

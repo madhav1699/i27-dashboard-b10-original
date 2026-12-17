@@ -24,7 +24,7 @@ on:
       - "src/**"
       - "Dockerfile"
       - "pom.xml"
-      - ".github/**"
+
 env:
   DOCKER_IMAGE_NAME: madhav2026/i27-dashboard-app
   default_java_version: '21'
