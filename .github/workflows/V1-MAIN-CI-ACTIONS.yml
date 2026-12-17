@@ -43,9 +43,9 @@ jobs:
         id: tag
         uses: ./.github/actions/buildjava
         with:
-          environment: ${{ inputs.environment || default_environment }}
-          java_version: ${{ inputs.java_version || efault_java_version }}
-          skip_tests: ${{ inputs.skip_tests || default_skip_tests}}
+          environment: ${{ inputs.environment || env.default_environment }}
+          java_version: ${{ inputs.java_version || env.default_java_version }}
+          skip_tests: ${{ inputs.skip_tests || env.default_skip_tests }}
       - name: Output Summary
         id: tag2
         run: |
